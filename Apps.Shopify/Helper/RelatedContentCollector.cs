@@ -5,8 +5,6 @@ using Apps.Shopify.Extensions;
 using Apps.Shopify.Invocables;
 using Apps.Shopify.Models.Entities.Content;
 using Apps.Shopify.Models.Entities.Resource;
-using Apps.Shopify.Models.Entities.Theme;
-using Apps.Shopify.Models.Response.Theme;
 using Apps.Shopify.Models.Response.TranslatableResource;
 using Blackbird.Applications.Sdk.Common.Exceptions;
 using Blackbird.Applications.Sdk.Common.Invocation;
@@ -14,12 +12,10 @@ using GraphQL;
 
 namespace Apps.Shopify.Helper;
 
-public class RelatedContentCollector(InvocationContext invocationContext) : ShopifyInvocable(invocationContext)
+public partial class RelatedContentCollector(InvocationContext invocationContext) : ShopifyInvocable(invocationContext)
 {
     private const int MaxDepth = 3;
-
-    private static readonly Regex GidRegex = new(@"gid://shopify/\w+/\d+", RegexOptions.Compiled);
-
+    
     private static readonly string[] TemplateTypes = ["Product", "Collection", "Page", "Article", "Blog"];
 
     // Shopify GID type -> our content type
@@ -82,7 +78,7 @@ public class RelatedContentCollector(InvocationContext invocationContext) : Shop
     private static IEnumerable<string> ExtractGids(ReferenceFieldEntity field)
     {
         return field.Type.Contains("reference") && field.Value != null
-            ? GidRegex.Matches(field.Value).Select(x => x.Value)
+            ? GidRegex().Matches(field.Value).Select(x => x.Value)
             : [];
     }
 
@@ -92,13 +88,8 @@ public class RelatedContentCollector(InvocationContext invocationContext) : Shop
         if (!TemplateTypes.Contains(type))
             return null;
 
-        var themes = await Client.PaginateOnce<ThemeEntity, ThemesPaginationResponse>(
-            GraphQlQueries.Themes,
-            new() { ["roles"] = new[] { "MAIN" } });
-
-        var themeId = themes.FirstOrDefault()?.Id.GetShopifyItemId();
-        if (themeId is null)
-            return null;
+        var themes = await Client.GetLiveThemeId();
+        var themeId = themes?.GetShopifyItemId();
 
         var template = string.IsNullOrEmpty(templateSuffix) ? type.ToLower() : $"{type.ToLower()}.{templateSuffix}";
         return $"gid://shopify/OnlineStoreThemeJsonTemplate/{template}?theme_id={themeId}";
@@ -139,4 +130,7 @@ public class RelatedContentCollector(InvocationContext invocationContext) : Shop
 
     // "gid://shopify/Product/123" -> "Product"
     private static string GetGidType(string gid) => gid.Split('/')[3];
+    
+    [GeneratedRegex(@"gid://shopify/\w+/\d+", RegexOptions.Compiled)]
+    private static partial Regex GidRegex();
 }
