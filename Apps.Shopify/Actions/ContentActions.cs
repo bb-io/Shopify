@@ -66,6 +66,9 @@ public class ContentActions(InvocationContext invocationContext, IFileManagement
         var service = _factory.GetContentService(contentType.ContentType);
         var fileRecord = await service.Download(input);
         
+        if (input.ExcludedKeys?.Any() is true)
+            fileRecord = fileRecord with { Stream = ShopifyHtmlConverter.RemoveKeys(fileRecord.Stream, input.ExcludedKeys) };
+        
         var file = await fileManagementClient.UploadFileRecord(fileRecord);
         return new(file);
     }

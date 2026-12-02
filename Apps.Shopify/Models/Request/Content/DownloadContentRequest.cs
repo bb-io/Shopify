@@ -40,4 +40,7 @@ public class DownloadContentRequest : IDownloadContentInput
     
     [Display("Product metafield name contains", Description = "Download only product metafields whose name contains this text")]
     public string? MetafieldNameContains { get; set; }
+
+    [Display("Exclude field keys", Description = "Fields with these keys are left out of the file")]
+    public IEnumerable<string>? ExcludedKeys { get; set; }
 }

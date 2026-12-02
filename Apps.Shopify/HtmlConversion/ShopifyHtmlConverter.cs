@@ -284,6 +284,20 @@ public static class ShopifyHtmlConverter
 
         return (htmlDoc, bodyNode);
     }
+    
+    public static MemoryStream RemoveKeys(Stream html, IEnumerable<string> keys)
+    {
+        var excluded = keys.ToHashSet();
+        var doc = new HtmlDocument();
+        doc.Load(html);
+
+        doc.DocumentNode.Descendants()
+            .Where(x => excluded.Contains(x.GetAttributeValue(KeyAttr, string.Empty)))
+            .ToList()
+            .ForEach(x => x.Remove());
+
+        return GetMemoryStream(doc);
+    }
 
     private static MemoryStream GetMemoryStream(HtmlDocument doc)
     {
