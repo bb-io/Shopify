@@ -1,6 +1,7 @@
 ﻿using ShopifyTests.Base;
 using Apps.Shopify.Actions;
 using Apps.Shopify.Constants;
+using Apps.Shopify.Models.Identifiers;
 using Apps.Shopify.Models.Request.Content;
 
 namespace Tests.Shopify;
@@ -67,4 +68,21 @@ public class ContentTests : TestBase
         // Act
 		await action.UploadContent(input);
     }
+
+	[TestMethod]
+	public async Task SearchAssociatedResources_ReturnsRelatedContent()
+	{
+		// Arrange
+		var action = new ContentActions(InvocationContext, FileManager);
+		var contentType = new ContentTypeIdentifier { };
+		var contentUrlOrId = new ContentOrUrlIdentifier { ContentIdOrUrl = "https://quickstart-1698791f.myshopify.com/collections/my-test-collection-123/products/test-product-blue-pants" };
+		var searchInput = new SearchAssociatedResourcesRequest { };
+
+		// Act
+		var result = await action.SearchAssociatedResources(contentType, contentUrlOrId, searchInput);
+
+		// Assert
+		PrintJsonResult(result.Items);
+		Assert.IsNotEmpty(result.Items);
+	}
 }

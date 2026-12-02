@@ -474,4 +474,27 @@ public static class GraphQlQueries
         }
       }
       """;
+    
+    public const string RelatedContent =
+      """
+      query ($id: ID!) {
+        node(id: $id) {
+          id
+          ... on HasMetafields {
+            metafields(first: 250) { nodes { id type value } }
+          }
+          ... on Metaobject {
+            fields { type value }
+          }
+          ... on Product {
+            templateSuffix
+            media(first: 250) { nodes { id mediaContentType } }
+          }
+          ... on Collection { templateSuffix }
+          ... on Page { templateSuffix }
+          ... on Article { templateSuffix }
+          ... on Blog { templateSuffix }
+        }
+      }
+      """;
 }
