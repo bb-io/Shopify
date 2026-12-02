@@ -38,8 +38,9 @@ public class ContentTests : TestBase
 		};
 		var input = new DownloadContentRequest
 		{
-			ContentId = "gid://shopify/Article/606953931036",
+			ContentId = "gid://shopify/Metaobject/309153005852",
 			Locale = "en",
+			ExcludedKeys = ["icon"]
 			//MarketId = "gid://shopify/Market/94465523996"
         };
 
