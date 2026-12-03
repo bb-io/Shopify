@@ -11,6 +11,8 @@ using Blackbird.Applications.SDK.Blueprints;
 using Blackbird.Applications.SDK.Extensions.FileManagement.Interfaces;
 using Apps.Shopify.Constants;
 using Apps.Shopify.Extensions;
+using Apps.Shopify.Helper;
+using Apps.Shopify.Models.Identifiers;
 using Apps.Shopify.Services.Models;
 
 namespace Apps.Shopify.Actions;
@@ -82,5 +84,34 @@ public class ContentActions(InvocationContext invocationContext, IFileManagement
         input.ContentTypes ??= TranslatableResources.SupportedContentTypes;
         var services = _factory.GetContentServices(input.ContentTypes);
         return await services.ExecuteMany(input);
+    }
+
+    [Action("Search associated resources", Description = "Search all translatable resources associated with a given content ID or URL")]
+    public async Task<SearchContentResponse> SearchAssociatedResources(
+        [ActionParameter] ContentTypeIdentifier contentType,    // For the Content data handler in ContentOrUrlIdentifier
+        [ActionParameter] ContentOrUrlIdentifier contentOrUrlIdentifier,
+        [ActionParameter] SearchAssociatedResourcesRequest searchInput)
+    {
+        var contentId = await new ContentIdResolver(InvocationContext).Resolve(contentOrUrlIdentifier.ContentIdOrUrl);
+        var items = await new RelatedContentCollector(InvocationContext).Collect(contentId);
+
+        if (searchInput.ContentTypes?.Any() is not true) 
+            return new(items);
+        
+        var contentTypes = searchInput.ContentTypes.Select(TranslatableResources.Normalize).ToHashSet();
+        items = items.Where(x => contentTypes.Contains(x.ContentType)).ToList();
+
+        return new(items);
+    }
+    
+    [Action("Search content by text", 
+        Description = "Search translatable content containing the given text. " +
+                      "Theme content is searched in the selected theme or the live theme by default. " +
+                      "Menus are matched by title only, not by menu item texts")]
+    public async Task<SearchContentResponse> SearchContentByText([ActionParameter] SearchContentByTextRequest input)
+    {
+        var searcher = new ContentTextSearcher(InvocationContext);
+        var items = await searcher.Search(input.SearchText, input.ContentTypes, input.ThemeId);
+        return new(items);
     }
 }
