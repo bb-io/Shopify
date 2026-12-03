@@ -208,6 +208,13 @@ public class TranslatableResourceService(InvocationContext invocationContext) : 
 
         return resources.SelectMany(x => x.GetTranslatableContent().Select(y => new IdentifiedContentEntity(y) { Id = x.ResourceId }));
     }
+    
+    public Task<List<TranslatableResourceEntity>> ListSourceResources(TranslatableResource resourceType)
+    {
+        return Client.Paginate<TranslatableResourceEntity, TranslatableResourcePaginationResponse>(
+            GraphQlQueries.TranslatableResources,
+            new Dictionary<string, object> { ["resourceType"] = resourceType });
+    }
 
     private async Task<TranslatableResourceEntity> GetTranslatableResource(
         string resourceId,

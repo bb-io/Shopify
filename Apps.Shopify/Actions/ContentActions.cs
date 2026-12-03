@@ -103,4 +103,15 @@ public class ContentActions(InvocationContext invocationContext, IFileManagement
 
         return new(items);
     }
+    
+    [Action("Search content by text", 
+        Description = "Search translatable content containing the given text. " +
+                      "Theme content is searched in the selected theme or the live theme by default. " +
+                      "Menus are matched by title only, not by menu item texts")]
+    public async Task<SearchContentResponse> SearchContentByText([ActionParameter] SearchContentByTextRequest input)
+    {
+        var searcher = new ContentTextSearcher(InvocationContext);
+        var items = await searcher.Search(input.SearchText, input.ContentTypes, input.ThemeId);
+        return new(items);
+    }
 }
