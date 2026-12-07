@@ -83,9 +83,17 @@ public class ContentActions(InvocationContext invocationContext, IFileManagement
 
         input.ContentTypes ??= TranslatableResources.SupportedContentTypes;
         var services = _factory.GetContentServices(input.ContentTypes);
-        return await services.ExecuteMany(input);
-    }
+        var response = await services.ExecuteMany(input);
+        
+        var words = input.NameExcludes?.Where(x => !string.IsNullOrWhiteSpace(x)).ToList();
+        if (words is null || words.Count == 0)
+            return response;
 
+        return new(response.Items
+            .Where(x => words.All(word => x.Name?.Contains(word, StringComparison.OrdinalIgnoreCase) != true))
+            .ToList());
+    }
+    
     [Action("Search associated resources", Description = "Search all translatable resources associated with a given content ID or URL")]
     public async Task<SearchContentResponse> SearchAssociatedResources(
         [ActionParameter] ContentTypeIdentifier contentType,    // For the Content data handler in ContentOrUrlIdentifier

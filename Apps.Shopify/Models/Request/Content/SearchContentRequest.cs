@@ -36,6 +36,9 @@ public class SearchContentRequest : ICreatedDateFilter, IUpdatedDateFilter, IPub
         Description = "True - published only, false - unpublished only. Applies to products, collections, pages and articles")]
     public bool? IsPublished { get; set; }
 
+    [Display("Exclude if name or title contains", Description = "Leaves out items whose name or title contains any of these words")]
+    public IEnumerable<string>? NameExcludes { get; set; }
+
     public void Validate()
     {
         this.ValidateDates();

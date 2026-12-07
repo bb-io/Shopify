@@ -17,7 +17,8 @@ public class ContentTests : TestBase
 		var input = new SearchContentRequest
 		{
 			ContentTypes = [TranslatableResources.Article],
-			IsPublished = true
+			IsPublished = true,
+			NameExcludes = ["test", "new"]
         };
 
 		// Act
