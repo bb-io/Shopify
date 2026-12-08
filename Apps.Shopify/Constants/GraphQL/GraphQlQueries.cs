@@ -459,7 +459,7 @@ public static class GraphQlQueries
       """
       query ($after: String, $limit: Int!) {
         metaobjectDefinitions(first: $limit, after: $after) {
-          nodes { name type }
+          nodes { name type capabilities { translatable { enabled } } }
           pageInfo { endCursor hasNextPage }
         }
       }
@@ -467,9 +467,9 @@ public static class GraphQlQueries
     
     public const string MetaobjectsByType =
       """
-      query ($type: String!, $after: String, $limit: Int!) {
-        metaobjects(type: $type, first: $limit, after: $after) {
-          nodes { id displayName }
+      query ($type: String!, $query: String, $after: String, $limit: Int!) {
+        metaobjects(type: $type, query: $query, first: $limit, after: $after) {
+          nodes { id displayName updatedAt }
           pageInfo { endCursor hasNextPage }
         }
       }
