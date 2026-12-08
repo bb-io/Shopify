@@ -59,7 +59,7 @@ public partial class ThemeService(InvocationContext invocationContext) : BaseCon
         if (!string.IsNullOrEmpty(input.NameContains))
             response = response.Where(x => x.Name.Contains(input.NameContains, StringComparison.OrdinalIgnoreCase)).ToList();
 
-        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Name)).ToList();
+        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Name, x.UpdatedAt)).ToList();
         return new(items);
     }
 

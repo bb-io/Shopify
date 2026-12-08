@@ -9,4 +9,7 @@ public class StorePolicyEntity
 
     [JsonProperty("title")]
     public string Title { get; set; } = string.Empty;
+    
+    [JsonProperty("updatedAt")]
+    public DateTime UpdatedAt { get; set; }
 }

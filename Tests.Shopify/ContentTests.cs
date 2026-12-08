@@ -16,8 +16,8 @@ public class ContentTests : TestBase
 		var action = new ContentActions(InvocationContext, FileManager);
 		var input = new SearchContentRequest
 		{
-			ContentTypes = [TranslatableResources.Article],
-			IsPublished = true
+			ContentTypes = [TranslatableResources.Metaobject],
+			UpdatedAfter = DateTime.UtcNow - TimeSpan.FromMinutes(5)
         };
 
 		// Act

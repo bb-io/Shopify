@@ -73,7 +73,7 @@ public class ArticleService(InvocationContext invocationContext)
             ).ToList();
         }
 
-        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title)).ToList();
+        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
         return new(items);
     }
 

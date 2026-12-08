@@ -26,7 +26,7 @@ public class StorePolicyService(InvocationContext invocationContext) : BaseTrans
         if (!string.IsNullOrEmpty(input.NameContains))
             policies = policies.Where(x => x.Title.Contains(input.NameContains, StringComparison.OrdinalIgnoreCase)).ToList();
 
-        var contentItems = policies.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title)).ToList();
+        var contentItems = policies.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
         return new(contentItems);
     }
 }

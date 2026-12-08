@@ -1,5 +1,6 @@
 using Apps.Shopify.Constants;
 using Apps.Shopify.Constants.GraphQL;
+using Apps.Shopify.Helper;
 using Apps.Shopify.Models.Entities.Content;
 using Apps.Shopify.Models.Entities.Metaobject;
 using Apps.Shopify.Models.Request.Content;
@@ -19,34 +20,39 @@ public partial class MetaobjectService(InvocationContext invocationContext) : Ba
         bool firstPageOnly = false,
         CancellationToken token = default)
     {
-        var byEntryName = await base.Search(input, firstPageOnly, token);
-        if (string.IsNullOrWhiteSpace(input.NameContains))
-            return byEntryName;
-        
         var definitions = await Client.Paginate<MetaobjectDefinitionEntity, MetaobjectDefinitionsPaginationResponse>(
             GraphQlQueries.MetaobjectDefinitions,
             new Dictionary<string, object>(),
             firstPageOnly,
             token);
-        
-        var matchingDefinitions = definitions.Where(x => x.Name.Contains(input.NameContains, StringComparison.OrdinalIgnoreCase));
-        var contentItems = new List<ContentItemEntity>();
-        foreach (var definition in matchingDefinitions)
+
+        // translatableResources has no dates. Therefore, we query metaobjects per definition so date filters work
+        string? query = new QueryBuilder()
+            .AddDateRange("updated_at", input.UpdatedAfter, input.UpdatedBefore)
+            .AddDateRange("created_at", input.CreatedAfter, input.CreatedBefore)
+            .Build();
+
+        var items = new List<ContentItemEntity>();
+        foreach (var definition in definitions.Where(x => x.IsTranslatable))
         {
             var metaobjects = await Client.Paginate<MetaobjectEntity, MetaobjectsPaginationResponse>(
                 GraphQlQueries.MetaobjectsByType,
-                new Dictionary<string, object> { ["type"] = definition.Type },
+                QueryHelper.QueryToDictionary(query, new() { ["type"] = definition.Type }),
                 firstPageOnly,
                 token);
 
-            contentItems.AddRange(metaobjects.Select(x => new ContentItemEntity(x.Id, ContentType, $"{x.DisplayName} ({definition.Name})")));
+            items.AddRange(metaobjects
+                .Where(x => MatchesName(x, definition, input.NameContains))
+                .Select(x => new ContentItemEntity(x.Id, ContentType, $"{x.DisplayName} ({definition.Name})", x.UpdatedAt)));
         }
-        
-        var items = byEntryName.Items
-            .Concat(contentItems)
-            .DistinctBy(x => x.ContentId)
-            .ToList();
 
         return new(items);
+    }
+    
+    private static bool MatchesName(MetaobjectEntity metaobject, MetaobjectDefinitionEntity definition, string? nameContains)
+    {
+        return string.IsNullOrWhiteSpace(nameContains) ||
+               metaobject.DisplayName.Contains(nameContains, StringComparison.OrdinalIgnoreCase) ||
+               definition.Name.Contains(nameContains, StringComparison.OrdinalIgnoreCase);
     }
 }
