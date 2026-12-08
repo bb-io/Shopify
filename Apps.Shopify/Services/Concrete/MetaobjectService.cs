@@ -1,21 +1,40 @@
 using Apps.Shopify.Constants;
 using Apps.Shopify.Constants.GraphQL;
 using Apps.Shopify.Helper;
+using Apps.Shopify.Models.Dto;
 using Apps.Shopify.Models.Entities.Content;
 using Apps.Shopify.Models.Entities.Metaobject;
 using Apps.Shopify.Models.Request.Content;
 using Apps.Shopify.Models.Response.Content;
 using Apps.Shopify.Models.Response.Metaobject;
 using Apps.Shopify.Services.Base;
+using Apps.Shopify.Services.Models;
 using Blackbird.Applications.Sdk.Common.Invocation;
 
 namespace Apps.Shopify.Services.Concrete;
 
-public partial class MetaobjectService(InvocationContext invocationContext) : BaseTranslatableResourceContentService(invocationContext)
+public partial class MetaobjectService(InvocationContext invocationContext) 
+    : BaseContentService(invocationContext), IContentService, IPollingContentService
 {
     protected override string ContentType => TranslatableResources.Metaobject;
     
-    public override async Task<SearchContentResponse> Search(
+    public async Task<ContentUpdatedResponse> PollUpdated(DateTime after, DateTime before, PollUpdatedContentRequest input)
+    {
+        var result = await Search(new SearchContentRequest
+        {
+            NameContains = input.NameContains,
+            UpdatedAfter = after,
+            UpdatedBefore = before
+        });
+        
+        var items = result.Items
+            .Select(x => new PollingContentItemEntity(x.ContentId, ContentType, x.Name, x.UpdatedAt!.Value))
+            .ToList();
+        
+        return new(items);
+    }
+    
+    public async Task<SearchContentResponse> Search(
         SearchContentRequest input,
         bool firstPageOnly = false,
         CancellationToken token = default)
@@ -47,6 +66,16 @@ public partial class MetaobjectService(InvocationContext invocationContext) : Ba
         }
 
         return new(items);
+    }
+    
+    public Task<FileRecord> Download(DownloadContentRequest input)
+    {
+        return DownloadTranslatableResource(input);
+    }
+    
+    public Task Upload(UploadContentServiceRequest input)
+    {
+        return UploadTranslatableResource(input);
     }
     
     private static bool MatchesName(MetaobjectEntity metaobject, MetaobjectDefinitionEntity definition, string? nameContains)

@@ -240,11 +240,7 @@ Other scopes that may be needed depending on desired actions are:
 
 ### Content
 
-> **Note**: These events support the following content types: collection, article, blog, page, product, *menu, 
-> delivery method definition, email template, store theme JSON template, filter, media image, store theme app embed, 
-> metaobject, store theme locale content, store theme section group, store theme settings category, 
-> packing slip template, store theme settings data section, payment gateway, selling plan, selling plan group, store,
-> store policy, article image, collection image*.
+> **Note**: These events support the following content types: collection, article, blog, page, product, metaobject, *menu, delivery method definition, email template, store theme JSON template, filter, media image, store theme app embed, store theme locale content, store theme section group, store theme settings category, packing slip template, store theme settings data section, payment gateway, selling plan, selling plan group, store, store policy, article image, collection image*.
 >
 > Shopify doesn't expose an update date for the content types in italic. The 'Updated at' output will always be empty for them.
 
