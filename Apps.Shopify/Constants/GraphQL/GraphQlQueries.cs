@@ -453,7 +453,7 @@ public static class GraphQlQueries
       }
       """;
     
-    public const string ShopPolicies = "query { shop { shopPolicies { id title } } }";
+    public const string ShopPolicies = "query { shop { shopPolicies { id title updatedAt } } }";
     
     public const string MetaobjectDefinitions =
       """
