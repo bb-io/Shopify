@@ -497,4 +497,16 @@ public static class GraphQlQueries
         }
       }
       """;
+    
+    public const string ThemeFiles =
+      """
+      query ($id: ID!, $after: String, $limit: Int!) {
+        theme(id: $id) {
+          files(first: $limit, after: $after) {
+            nodes { filename updatedAt }
+            pageInfo { endCursor hasNextPage }
+          }
+        }
+      }
+      """;
 }
