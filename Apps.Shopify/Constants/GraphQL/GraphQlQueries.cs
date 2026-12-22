@@ -30,7 +30,7 @@ public static class GraphQlQueries
         }";
 
     public const string Products =
-        @"query ($limit: Int!, $after: String, $query: String) {
+        @"query ($limit: Int!, $after: String, $query: String, $withMetafield: Boolean = false, $metafieldKey: String = """") {
             products (first: $limit, after: $after, query: $query){
               nodes {
                  id
@@ -43,6 +43,7 @@ public static class GraphQlQueries
                  onlineStoreUrl
                  productType
                  status
+                 metafield(key: $metafieldKey) @include(if: $withMetafield) { value }
                }
               pageInfo {
                  endCursor
@@ -284,13 +285,14 @@ public static class GraphQlQueries
         }";
 
     public const string Collections =
-        @"query ($limit: Int!, $after: String, $query: String) {
+        @"query ($limit: Int!, $after: String, $query: String, $withMetafield: Boolean = false, $metafieldKey: String = """") {
           collections(first: $limit, after: $after, query: $query) {
             nodes {
               id
               title
               description
               updatedAt
+              metafield(key: $metafieldKey) @include(if: $withMetafield) { value }
             }
             pageInfo {
               endCursor
@@ -301,7 +303,7 @@ public static class GraphQlQueries
         }";
 
     public const string Articles =
-        @"query ($limit: Int!, $after: String, $query: String) {
+        @"query ($limit: Int!, $after: String, $query: String, $withMetafield: Boolean = false, $metafieldKey: String = """") {
           articles(first: $limit, after: $after, query: $query) {
             nodes {
               id
@@ -316,6 +318,7 @@ public static class GraphQlQueries
                 name
               }
               handle
+              metafield(key: $metafieldKey) @include(if: $withMetafield) { value }
             }
             pageInfo {
               endCursor
@@ -326,13 +329,14 @@ public static class GraphQlQueries
         }";
 
     public const string Blogs =
-        @"query ($limit: Int!, $after: String, $query: String) {
+        @"query ($limit: Int!, $after: String, $query: String, $withMetafield: Boolean = false, $metafieldKey: String = """") {
           blogs(first: $limit, after: $after, query: $query) {
             nodes {
               id
               title
               createdAt
               updatedAt
+              metafield(key: $metafieldKey) @include(if: $withMetafield) { value }
             }
             pageInfo {
               endCursor
@@ -343,7 +347,7 @@ public static class GraphQlQueries
         }";
 
     public const string Pages =
-        @"query ($limit: Int!, $after: String, $query: String) {
+        @"query ($limit: Int!, $after: String, $query: String, $withMetafield: Boolean = false, $metafieldKey: String = """") {
           pages(first: $limit, after: $after, query: $query) {
             nodes {
               id
@@ -352,6 +356,7 @@ public static class GraphQlQueries
               updatedAt
               publishedAt
               handle
+              metafield(key: $metafieldKey) @include(if: $withMetafield) { value }
             }
             pageInfo {
               endCursor

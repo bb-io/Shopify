@@ -3,6 +3,7 @@ using Apps.Shopify.Actions;
 using Apps.Shopify.Constants;
 using Apps.Shopify.Models.Identifiers;
 using Apps.Shopify.Models.Request.Content;
+using Blackbird.Applications.Sdk.Common.Exceptions;
 
 namespace Tests.Shopify;
 
@@ -26,6 +27,57 @@ public class ContentTests : TestBase
 		// Assert
 		PrintJsonResult(result);
 		Assert.IsNotNull(result);
+	}
+
+	[TestMethod]
+	public async Task SearchContent_WithMetafieldFilter_ReturnsOnlyMatchingItems()
+	{
+		// Arrange
+		var action = new ContentActions(InvocationContext, FileManager);
+		var input = new SearchContentRequest
+		{
+			ContentTypes = [TranslatableResources.Product, TranslatableResources.Collection, TranslatableResources.Page,
+				TranslatableResources.Article, TranslatableResources.Blog],
+			MetafieldKey = "custom.translate",
+			MetafieldValueContains = "true"
+		};
+
+		// Act
+		var result = await action.SearchContent(input);
+
+		// Assert
+		PrintJsonResult(result);
+		Assert.IsNotNull(result);
+	}
+
+	[TestMethod]
+	public async Task SearchContent_WithMetafieldFilterAndNoContentTypes_SkipsTypesWithoutMetafields()
+	{
+		// Arrange
+		var action = new ContentActions(InvocationContext, FileManager);
+		var input = new SearchContentRequest
+		{
+			MetafieldKey = "custom.translate",
+			MetafieldValueContains = "true"
+		};
+
+		// Act
+		var result = await action.SearchContent(input);
+
+		// Assert
+		PrintJsonResult(result);
+		Assert.IsFalse(result.Items.Any(x => x.ContentType == TranslatableResources.Theme));
+	}
+
+	[TestMethod]
+	public async Task SearchContent_WithMetafieldKeyOnly_ThrowsMisconfiguration()
+	{
+		// Arrange
+		var action = new ContentActions(InvocationContext, FileManager);
+		var input = new SearchContentRequest { MetafieldKey = "custom.translate" };
+
+		// Act & Assert
+		await Assert.ThrowsExactlyAsync<PluginMisconfigurationException>(() => action.SearchContent(input));
 	}
 
 	[TestMethod]

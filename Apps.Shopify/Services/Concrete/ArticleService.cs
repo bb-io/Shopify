@@ -62,7 +62,7 @@ public class ArticleService(InvocationContext invocationContext)
 
         var response = await Client.Paginate<ArticleEntity, ArticlesPaginationResponse>(
             GraphQlQueries.Articles,
-            QueryHelper.QueryToDictionary(query),
+            QueryHelper.QueryToDictionary(query, input.ToVariables()),
             firstPageOnly,
             token);
 
@@ -73,7 +73,7 @@ public class ArticleService(InvocationContext invocationContext)
             ).ToList();
         }
 
-        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
+        var items = response.FilterByMetafield(input, x => x.Metafield).Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
         return new(items);
     }
 

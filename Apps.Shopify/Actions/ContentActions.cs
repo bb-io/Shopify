@@ -80,8 +80,18 @@ public class ContentActions(InvocationContext invocationContext, IFileManagement
     public async Task<SearchContentResponse> SearchContent([ActionParameter] SearchContentRequest input)
     {
         input.Validate();
+        input.ValidateMetafieldFilter();
 
         input.ContentTypes ??= TranslatableResources.SupportedContentTypes;
+
+        if (input.IsSet())
+        {
+            input.ContentTypes = input.ContentTypes
+                .Where(x => TranslatableResources.MetafieldFilterContentTypes
+                    .Contains(TranslatableResources.Normalize(x), StringComparer.OrdinalIgnoreCase))
+                .ToList();
+        }
+
         var services = _factory.GetContentServices(input.ContentTypes);
         var response = await services.ExecuteMany(input);
         
