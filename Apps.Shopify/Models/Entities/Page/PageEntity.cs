@@ -1,3 +1,4 @@
+using Apps.Shopify.Models.Entities.Product;
 using Blackbird.Applications.Sdk.Common;
 
 namespace Apps.Shopify.Models.Entities.Page;
@@ -21,4 +22,7 @@ public class PageEntity
 
     [Display("Handle")]
     public string Handle { get; set; }
+
+    [DefinitionIgnore]
+    public ProductMetafield? Metafield { get; set; }
 }

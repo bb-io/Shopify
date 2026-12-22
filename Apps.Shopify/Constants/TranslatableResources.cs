@@ -95,6 +95,14 @@ public static class TranslatableResources
         StorePolicy,
     ];
 
+    public static readonly List<string> MetafieldFilterContentTypes = [
+        Product,
+        Collection,
+        Page,
+        Article,
+        Blog,
+    ];
+
     public static readonly List<string> SupportedPollingContentTypes = [
         Collection,
         Article,

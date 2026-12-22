@@ -54,11 +54,14 @@ public class PageService(InvocationContext invocationContext)
 
         var response = await Client.Paginate<PageEntity, PagesPaginationResponse>(
             GraphQlQueries.Pages,
-            QueryHelper.QueryToDictionary(query),
+            QueryHelper.QueryToDictionary(query, input.ToVariables()),
             firstPageOnly,
             token);
 
-        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
+        var items = response
+            .FilterByMetafield(input, x => x.Metafield)
+            .Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt))
+            .ToList();
         return new(items);
     }
 

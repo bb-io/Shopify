@@ -39,6 +39,13 @@ public class SearchContentRequest : ICreatedDateFilter, IUpdatedDateFilter, IPub
     [Display("Exclude if name or title contains", Description = "Leaves out items whose name or title contains any of these words")]
     public IEnumerable<string>? NameExcludes { get; set; }
 
+    [Display("Metafield key", Description = "Metafield key in the 'namespace.key' format, e.g. 'custom.translate'. " +
+                                            "Applies to products, collections, pages, articles and blogs only; other content types are left out when set")]
+    public string? MetafieldKey { get; set; }
+
+    [Display("Metafield value contains", Description = "Returns only items whose metafield value contains this text. Required together with Metafield key")]
+    public string? MetafieldValueContains { get; set; }
+
     public void Validate()
     {
         this.ValidateDates();
