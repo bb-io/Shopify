@@ -8,13 +8,20 @@ public static class MetafieldFilter
 {
     public static bool IsSet(this SearchContentRequest input)
     {
-        return !string.IsNullOrEmpty(input.MetafieldKey) && !string.IsNullOrEmpty(input.MetafieldValueContains);
+        return !string.IsNullOrEmpty(input.MetafieldKey) &&
+               (!string.IsNullOrEmpty(input.MetafieldValueContains) ||
+                !string.IsNullOrEmpty(input.MetafieldValueDoesNotContain));
     }
 
     public static void ValidateMetafieldFilter(this SearchContentRequest input)
     {
-        if (string.IsNullOrEmpty(input.MetafieldKey) ^ string.IsNullOrEmpty(input.MetafieldValueContains))
-            throw new PluginMisconfigurationException("Metafield key and Metafield value contains should be both either filled or empty");
+        var hasKey = !string.IsNullOrEmpty(input.MetafieldKey);
+        var hasValueFilter = !string.IsNullOrEmpty(input.MetafieldValueContains) ||
+                             !string.IsNullOrEmpty(input.MetafieldValueDoesNotContain);
+
+        if (hasKey != hasValueFilter)
+            throw new PluginMisconfigurationException(
+                "Metafield key should be filled together with Metafield value contains and/or Metafield value does not contain");
     }
 
     public static Dictionary<string, object> ToVariables(this SearchContentRequest input)
@@ -37,8 +44,20 @@ public static class MetafieldFilter
             return items;
 
         return items
-            .Where(x => metafieldSelector(x)?.Value?
-                .Contains(input.MetafieldValueContains!, StringComparison.OrdinalIgnoreCase) == true)
+            .Where(x =>
+            {
+                var value = metafieldSelector(x)?.Value;
+
+                if (!string.IsNullOrEmpty(input.MetafieldValueContains) &&
+                    value?.Contains(input.MetafieldValueContains, StringComparison.OrdinalIgnoreCase) != true)
+                    return false;
+
+                if (!string.IsNullOrEmpty(input.MetafieldValueDoesNotContain) &&
+                    value?.Contains(input.MetafieldValueDoesNotContain, StringComparison.OrdinalIgnoreCase) == true)
+                    return false;
+
+                return true;
+            })
             .ToList();
     }
 }
