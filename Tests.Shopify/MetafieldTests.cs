@@ -1,5 +1,7 @@
 ﻿using ShopifyTests.Base;
 using Apps.Shopify.Actions;
+using Apps.Shopify.Constants;
+using Blackbird.Applications.Sdk.Common.Exceptions;
 using Apps.Shopify.Models.Request.Metafield;
 using Apps.Shopify.Models.Identifiers;
 using Apps.Shopify.Models.Identifiers.Optional;
@@ -14,10 +16,35 @@ public class MetafieldTests : TestBase
     {
         var actions = new MetafieldActions(InvocationContext, FileManager);
         var metafiledRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId= "gid://shopify/MetafieldDefinition/178835980618" };
-        var productRequest = new ProductIdentifier { ProductId = "gid://shopify/Product/15098755907968" };
+        var productRequest = new MetafieldOwnerRequest { ProductId = "gid://shopify/Product/15098755907968" };
         string value = "false";
 
         await actions.UpdateMetafield(metafiledRequest, productRequest, value);
+    }
+
+    [TestMethod]
+    public async Task UpdateMetafield_ForCollection_IsSuccess()
+    {
+        var actions = new MetafieldActions(InvocationContext, FileManager);
+        // Replace with a collection metafield definition and collection from the test store
+        var metafieldRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId = "gid://shopify/MetafieldDefinition/0" };
+        var owner = new MetafieldOwnerRequest
+        {
+            ContentType = TranslatableResources.Collection,
+            ContentId = "gid://shopify/Collection/0"
+        };
+
+        await actions.UpdateMetafield(metafieldRequest, owner, "true");
+    }
+
+    [TestMethod]
+    public async Task UpdateMetafield_WithoutOwner_ThrowsMisconfiguration()
+    {
+        var actions = new MetafieldActions(InvocationContext, FileManager);
+        var metafieldRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId = "gid://shopify/MetafieldDefinition/0" };
+
+        await Assert.ThrowsExactlyAsync<PluginMisconfigurationException>(
+            () => actions.UpdateMetafield(metafieldRequest, new MetafieldOwnerRequest(), "true"));
     }
 
     [TestMethod]

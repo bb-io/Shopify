@@ -101,12 +101,15 @@ public class MetafieldActions(InvocationContext invocationContext, IFileManageme
                throw new PluginMisconfigurationException("No metafield with the provided key found for the product");
     }
 
-    [Action("Update metafield", Description = "Update metafield value of a specific product")]
+    [Action("Update metafield", Description = "Update metafield value of a specific product, collection, page, blog post (article) or blog. " +
+                                                    "Use Product ID for products, or Content type with Content ID for other types")]
     public async Task UpdateMetafield(
         [ActionParameter] MetafieldDefinitionIdentifier metafield,
-        [ActionParameter] ProductIdentifier product, 
+        [ActionParameter] MetafieldOwnerRequest owner,
         [ActionParameter, Display("New value")] string value)
     {
+        var ownerId = owner.ResolveOwnerId();
+
         var metafieldDefinition = await GetMetafieldDefinition(metafield.MetafieldDefinitionId);
 
         if (metafieldDefinition == null)
@@ -123,7 +126,7 @@ public class MetafieldActions(InvocationContext invocationContext, IFileManageme
             {
                 new
                 {
-                    ownerId = product.ProductId,
+                    ownerId,
                     @namespace = metafieldDefinition.Namespace,
                     key = metafieldDefinition.Key,
                     type = metafieldDefinition.Type.Name,
