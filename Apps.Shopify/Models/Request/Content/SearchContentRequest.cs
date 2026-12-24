@@ -43,8 +43,11 @@ public class SearchContentRequest : ICreatedDateFilter, IUpdatedDateFilter, IPub
                                             "Applies to products, collections, pages, articles and blogs only; other content types are left out when set")]
     public string? MetafieldKey { get; set; }
 
-    [Display("Metafield value contains", Description = "Returns only items whose metafield value contains this text. Required together with Metafield key")]
+    [Display("Metafield value contains", Description = "Returns only items whose metafield value contains this text. Requires Metafield key")]
     public string? MetafieldValueContains { get; set; }
+
+    [Display("Metafield value does not contain", Description = "Leaves out items whose metafield value contains this text. Items without this metafield are kept. Requires Metafield key")]
+    public string? MetafieldValueDoesNotContain { get; set; }
 
     public void Validate()
     {

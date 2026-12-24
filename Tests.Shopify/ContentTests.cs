@@ -70,6 +70,38 @@ public class ContentTests : TestBase
 	}
 
 	[TestMethod]
+	public async Task SearchContent_WithMetafieldDoesNotContain_ReturnsNonMatchingItems()
+	{
+		// Arrange
+		var action = new ContentActions(InvocationContext, FileManager);
+		var input = new SearchContentRequest
+		{
+			ContentTypes = [TranslatableResources.Product, TranslatableResources.Collection, TranslatableResources.Page,
+				TranslatableResources.Article, TranslatableResources.Blog],
+			MetafieldKey = "custom.translate",
+			MetafieldValueDoesNotContain = "true"
+		};
+
+		// Act
+		var result = await action.SearchContent(input);
+
+		// Assert
+		PrintJsonResult(result);
+		Assert.IsNotNull(result);
+	}
+
+	[TestMethod]
+	public async Task SearchContent_WithMetafieldDoesNotContainWithoutKey_ThrowsMisconfiguration()
+	{
+		// Arrange
+		var action = new ContentActions(InvocationContext, FileManager);
+		var input = new SearchContentRequest { MetafieldValueDoesNotContain = "true" };
+
+		// Act & Assert
+		await Assert.ThrowsExactlyAsync<PluginMisconfigurationException>(() => action.SearchContent(input));
+	}
+
+	[TestMethod]
 	public async Task SearchContent_WithMetafieldKeyOnly_ThrowsMisconfiguration()
 	{
 		// Arrange
