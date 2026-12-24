@@ -9,7 +9,7 @@ public static class MetafieldOwnerResolver
     public static string GetOwnerType(string? contentType)
     {
         if (string.IsNullOrEmpty(contentType))
-            return "PRODUCT";
+            throw new PluginMisconfigurationException("Please specify content type first.");
 
         return TranslatableResources.Normalize(contentType) switch
         {
@@ -26,25 +26,12 @@ public static class MetafieldOwnerResolver
 
     public static string ResolveOwnerId(this MetafieldOwnerRequest owner)
     {
-        var hasProduct = !string.IsNullOrEmpty(owner.ProductId);
-        var hasContent = !string.IsNullOrEmpty(owner.ContentId);
-
-        if (hasProduct && hasContent)
-            throw new PluginMisconfigurationException(
-                "Please specify either Product ID or Content type with Content ID, not both");
-
-        if (hasProduct)
-            return owner.ProductId!;
-
-        if (!hasContent)
-            throw new PluginMisconfigurationException(
-                "Please specify Product ID, or Content type with Content ID");
-
-        if (string.IsNullOrEmpty(owner.ContentType))
-            throw new PluginMisconfigurationException("Please specify Content type for the provided Content ID");
-
-        // Validates that the content type supports metafields
+        // Validates that the content type is set and supports metafields
         GetOwnerType(owner.ContentType);
-        return owner.ContentId!;
+
+        if (string.IsNullOrEmpty(owner.ContentId))
+            throw new PluginMisconfigurationException("Please specify the content ID");
+
+        return owner.ContentId;
     }
 }

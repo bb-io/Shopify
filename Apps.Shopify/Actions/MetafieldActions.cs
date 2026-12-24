@@ -102,10 +102,10 @@ public class MetafieldActions(InvocationContext invocationContext, IFileManageme
     }
 
     [Action("Update metafield", Description = "Update metafield value of a specific product, collection, page, blog post (article) or blog. " +
-                                                    "Use Product ID for products, or Content type with Content ID for other types")]
+                                                    "Select the content type first, then the content and the metafield")]
     public async Task UpdateMetafield(
-        [ActionParameter] MetafieldDefinitionIdentifier metafield,
         [ActionParameter] MetafieldOwnerRequest owner,
+        [ActionParameter] MetafieldDefinitionIdentifier metafield,
         [ActionParameter, Display("New value")] string value)
     {
         var ownerId = owner.ResolveOwnerId();

@@ -82,7 +82,7 @@ public class DataHandlerTests : TestBase
 
     [TestMethod]
     public async Task ProductMetafieldDefinitionDataHandler_ReturnsProductMetafieldDefinitions() 
-        => await TestHandler<ProductMetafieldDefinitionDataHandler>(new Apps.Shopify.Models.Request.Metafield.MetafieldOwnerRequest());
+        => await TestHandler<ProductMetafieldDefinitionDataHandler>(new Apps.Shopify.Models.Request.Metafield.MetafieldOwnerRequest { ContentType = TranslatableResources.Product });
 
     [TestMethod]
     public async Task MarketDataHandler_ReturnsMarkets() => await TestHandler<MarketDataHandler>();
