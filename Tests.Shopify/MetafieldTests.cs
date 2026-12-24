@@ -16,25 +16,25 @@ public class MetafieldTests : TestBase
     {
         var actions = new MetafieldActions(InvocationContext, FileManager);
         var metafiledRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId= "gid://shopify/MetafieldDefinition/178835980618" };
-        var productRequest = new MetafieldOwnerRequest { ProductId = "gid://shopify/Product/15098755907968" };
+        var productRequest = new MetafieldOwnerRequest { ContentType = TranslatableResources.Product, ContentId = "gid://shopify/Product/15098755907968" };
         string value = "false";
 
-        await actions.UpdateMetafield(metafiledRequest, productRequest, value);
+        await actions.UpdateMetafield(productRequest, metafiledRequest, value);
     }
 
     [TestMethod]
     public async Task UpdateMetafield_ForCollection_IsSuccess()
     {
         var actions = new MetafieldActions(InvocationContext, FileManager);
-        // Replace with a collection metafield definition and collection from the test store
-        var metafieldRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId = "gid://shopify/MetafieldDefinition/0" };
+        // Collection "Home page" and its "translate" metafield definition in the Shopify_Dev test store
+        var metafieldRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId = "gid://shopify/MetafieldDefinition/408557420828" };
         var owner = new MetafieldOwnerRequest
         {
             ContentType = TranslatableResources.Collection,
-            ContentId = "gid://shopify/Collection/0"
+            ContentId = "gid://shopify/Collection/465108861212"
         };
 
-        await actions.UpdateMetafield(metafieldRequest, owner, "true");
+        await actions.UpdateMetafield(owner, metafieldRequest, "true");
     }
 
     [TestMethod]
@@ -44,7 +44,7 @@ public class MetafieldTests : TestBase
         var metafieldRequest = new MetafieldDefinitionIdentifier { MetafieldDefinitionId = "gid://shopify/MetafieldDefinition/0" };
 
         await Assert.ThrowsExactlyAsync<PluginMisconfigurationException>(
-            () => actions.UpdateMetafield(metafieldRequest, new MetafieldOwnerRequest(), "true"));
+            () => actions.UpdateMetafield(new MetafieldOwnerRequest(), metafieldRequest, "true"));
     }
 
     [TestMethod]

@@ -67,7 +67,7 @@ Other scopes that may be needed depending on desired actions are:
 - **Upload metafields** Upload metafield content of a specific product
 - **Search metafield definitions** Search metafield definitions with specific criteria
 - **Get metafield** Get metafield details of a specific product
-- **Update metafield** Update metafield value of a specific product, collection, page, blog post (article) or blog. Use `Product ID` for products, or `Content type` together with `Content ID` for any supported type; the metafield definition list depends on the selected type
+- **Update metafield** Update metafield value of a specific product, collection, page, blog post (article) or blog. Select the `Content type` and `Content ID` first; the list of metafield definitions depends on the selected type
 
 ### Themes
 
