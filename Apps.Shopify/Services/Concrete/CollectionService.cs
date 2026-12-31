@@ -23,11 +23,11 @@ public class CollectionService(InvocationContext invocationContext)
         return DownloadTranslatableResource(input);
     }
 
-    public async Task<ContentUpdatedResponse> PollUpdated(DateTime after, DateTime before, PollUpdatedContentRequest input)
+    public async Task<PollingResult> PollUpdated(PollingContext context)
     {
         string? query = new QueryBuilder()
-            .AddContains("title", input.NameContains)
-            .AddDateRange("updated_at", after, before)
+            .AddContains("title", context.Input.NameContains)
+            .AddDateRange("updated_at", context.After, context.Before)
             .Build();
 
         var response = await Client.Paginate<CollectionEntity, CollectionsPaginationResponse>(
@@ -35,8 +35,8 @@ public class CollectionService(InvocationContext invocationContext)
             QueryHelper.QueryToDictionary(query)
         );
 
-        var items = response.Select(x => new PollingContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
-        return new(items);
+        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt)).ToList();
+        return PollingResult.FromItems(items);
     }
 
     public async Task<SearchContentResponse> Search(SearchContentRequest input, bool firstPageOnly = false, CancellationToken token = default)

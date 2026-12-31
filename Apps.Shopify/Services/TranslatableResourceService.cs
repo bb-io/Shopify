@@ -215,7 +215,27 @@ public class TranslatableResourceService(InvocationContext invocationContext) : 
             GraphQlQueries.TranslatableResources,
             new Dictionary<string, object> { ["resourceType"] = resourceType });
     }
+    
+    public async Task<List<TranslatableResourceEntity>> GetResourcesByIds(IReadOnlyCollection<string> ids)
+    {
+        var resources = new List<TranslatableResourceEntity>();
+        foreach (var chunk in ids.Chunk(250))
+        {
+            var variables = new Dictionary<string, object>
+            {
+                ["resourceIds"] = chunk,
+                ["locale"] = string.Empty,
+                ["outdated"] = false
+            };
 
+            resources.AddRange(await Client.Paginate<TranslatableResourceEntity, TranslatableResourcesByIdsPaginationResponse>(
+                GraphQlQueries.TranslatableResourcesByIds,
+                variables));
+        }
+
+        return resources;
+    }
+    
     private async Task<TranslatableResourceEntity> GetTranslatableResource(
         string resourceId,
         string locale,

@@ -73,7 +73,7 @@ public class TranslatableResourceEntity
 
     public string GetContentDigest()
     {
-        return string.Join('|', TranslatableContent.OrderBy(x => x.Key).Select(x => $"{x.Key}:{x.Digest}"));
+        return string.Join('|', TranslatableContent.OrderBy(x => x.Key).Select(x => $"{x.Key}:{x.Digest}")).ToSha256();
     }
 
     public bool HasContent()

@@ -54,23 +54,6 @@ public class ContentServiceFactory(InvocationContext invocationContext)
 
     public IEnumerable<IPollingContentService> GetPollingContentServices(IEnumerable<string> contentTypes)
     {
-        foreach (var contentType in contentTypes)
-        {
-            var service = GetContentService(contentType);
-
-            if (service is IPollingContentService pollingService)
-                yield return pollingService;
-        }
-    }
-    
-    public IEnumerable<IDigestPollingContentService> GetDigestPollingContentServices(IEnumerable<string> contentTypes)
-    {
-        foreach (var contentType in contentTypes)
-        {
-            var service = GetContentService(contentType);
-            
-            if (service is IDigestPollingContentService digestService)
-                yield return digestService;
-        }
+        return contentTypes.Select(GetContentService).OfType<IPollingContentService>();
     }
 }
