@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Apps.Shopify.Extensions;
@@ -24,4 +26,10 @@ public static class StringExtensions
     }
     
     public static string ToLinkGid(this string menuItemGid) => $"gid://shopify/Link/{menuItemGid.Split('/')[^1]}";
+    
+    public static string ToSha256(this string value)
+    {
+        byte[] hashedData = SHA256.HashData(Encoding.UTF8.GetBytes(value));
+        return Convert.ToHexString(hashedData);
+    }
 }

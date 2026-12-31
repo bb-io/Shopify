@@ -122,8 +122,7 @@ public class MenuService(InvocationContext invocationContext)
             .Order()    // So that reordering in the UI does not fire a new event
             .Prepend(menuDigests.GetValueOrDefault(menu.Id, string.Empty));
 
-        string joined = string.Join('|', parts);
-        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(joined)));
+        return string.Join('|', parts).ToSha256();
     }
 
     private Task<List<TranslatableResourceEntity>> GetTranslatableResources(
