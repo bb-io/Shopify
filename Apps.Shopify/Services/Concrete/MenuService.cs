@@ -24,7 +24,7 @@ using GraphQL;
 namespace Apps.Shopify.Services.Concrete;
 
 public class MenuService(InvocationContext invocationContext)
-    : BaseContentService(invocationContext), IContentService, IDigestPollingContentService
+    : BaseContentService(invocationContext), IContentService, IPollingContentService
 {
     protected override string ContentType => TranslatableResources.Menu;
 
@@ -90,12 +90,10 @@ public class MenuService(InvocationContext invocationContext)
         return new(contentItems);
     }
 
-    public async Task<DigestPollResult> PollUpdated(
-        IReadOnlyDictionary<string, string> knownDigests,
-        PollUpdatedContentRequest input)
+    public async Task<PollingResult> PollUpdated(PollingContext context)
     {
         string? query = new QueryBuilder()
-            .AddContains("title", input.NameContains)
+            .AddContains("title", context.Input.NameContains)
             .Build();
         var menus = await Client.Paginate<MenuEntity, MenusPaginationResponse>(
             GraphQlQueries.MenusWithItems, 
@@ -105,7 +103,7 @@ public class MenuService(InvocationContext invocationContext)
         var linkDigests = await GetDigests(TranslatableResource.LINK);
 
         var items = menus.Select(m => new DigestItemEntity(m.Id, m.Title, ComputeMenuHash(m, digests, linkDigests)));
-        return BuildDigestPollResult(knownDigests, items);
+        return BuildDigestPollResult(context.KnownDigests, items);
     }
 
     private async Task<Dictionary<string, string>> GetDigests(TranslatableResource resourceType)

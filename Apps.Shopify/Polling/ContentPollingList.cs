@@ -4,6 +4,7 @@ using Apps.Shopify.Models.Entities.Content;
 using Apps.Shopify.Models.Request.Content;
 using Apps.Shopify.Polling.Models.Memory;
 using Apps.Shopify.Services;
+using Apps.Shopify.Services.Models;
 using Blackbird.Applications.Sdk.Common.Invocation;
 using Blackbird.Applications.Sdk.Common.Polling;
 using Blackbird.Applications.SDK.Blueprints;
@@ -23,56 +24,33 @@ public class ContentPollingList(InvocationContext invocationContext) : ShopifyIn
         [PollingEventParameter] PollUpdatedContentRequest input)
     {
         var now = DateTime.UtcNow;
-        if (request.Memory?.LastInteractionDate is null)
-        {
-            var seed = new Dictionary<string, string>();
-            var digestContentTypes = input.ContentTypes ?? TranslatableResources.SupportedPollingContentTypes;
-            
-            foreach (var service in _factory.GetDigestPollingContentServices(digestContentTypes))
-            {
-                var result = await service.PollUpdated(seed, input);
-                foreach (var (key, value) in result.Digests) 
-                    seed[key] = value;
-            }
-
-            return new()
-            {
-                FlyBird = false, 
-                Result = null,
-                Memory = new()
-                {
-                    LastInteractionDate = DateTime.UtcNow, 
-                    Digests = seed
-                }
-            };
-        }
-
-        var lastInteractionDate = request.Memory.LastInteractionDate.Value;
-
-        input.ContentTypes ??= TranslatableResources.SupportedPollingContentTypes;
-        var services = _factory.GetPollingContentServices(input.ContentTypes);
-
-        var allItems = new List<ContentItemEntity>();
-        foreach (var service in services)
-        {
-            var items = await service.PollUpdated(lastInteractionDate, now, input);
-            allItems.AddRange(items.Items);
-        }
+        bool isFirstPoll = request.Memory?.LastInteractionDate is null;
         
-        var digestServices = _factory.GetDigestPollingContentServices(input.ContentTypes);
-        var digests = new Dictionary<string, string>(request.Memory.Digests);
-
-        foreach (var service in digestServices)
+        var context = new PollingContext(
+            request.Memory?.LastInteractionDate ?? now,
+            now,
+            request.Memory?.Digests ?? new Dictionary<string, string>(),
+            input);
+        
+        var contentTypes = input.ContentTypes ?? TranslatableResources.SupportedPollingContentTypes;
+        var items = new List<ContentItemEntity>();
+        var digests = new Dictionary<string, string>();
+        
+        foreach (var service in _factory.GetPollingContentServices(contentTypes))
         {
-            var result = await service.PollUpdated(request.Memory.Digests, input);
-            allItems.AddRange(result.Items);
-            foreach (var (key, value) in result.Digests) digests[key] = value;
+            var result = await service.PollUpdated(context);
+            items.AddRange(result.Items);
+
+            // Only digests of content that still exists are kept, so deleted content drops out of memory
+            foreach (var (id, digest) in result.Digests)
+                digests[id] = digest;
         }
 
+        bool flyBird = !isFirstPoll && items.Count > 0;
         return new()
         {
-            FlyBird = allItems.Count != 0,
-            Result = allItems.Count != 0 ? allItems : null,
+            FlyBird = flyBird,
+            Result = flyBird ? items : null,
             Memory = new() { LastInteractionDate = now, Digests = digests }
         };
     }

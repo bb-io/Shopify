@@ -11,7 +11,7 @@ using Blackbird.Applications.Sdk.Common.Invocation;
 namespace Apps.Shopify.Services.Concrete;
 
 public class EmailTemplateService(InvocationContext invocationContext) 
-    : BaseTranslatableResourceContentService(invocationContext)
+    : BaseTranslatableResourceContentService(invocationContext), IPollingContentService
 {
     protected override string ContentType => TranslatableResources.EmailTemplate;
     
@@ -32,4 +32,6 @@ public class EmailTemplateService(InvocationContext invocationContext)
         var items = EmailTemplateHtmlConverter.ToJson(input.HtmlContent, input.Locale, input.MarketId);
         return ResourceService.UpdateIdentifiedContent(items, input.ContentId, input.MarketId);
     }
+    
+    public Task<PollingResult> PollUpdated(PollingContext context) => PollTranslatableResourceDigests(context);
 }

@@ -55,20 +55,18 @@ public abstract class BaseContentService(InvocationContext invocationContext) : 
         return ResourceService.GetResourceContent(input.ContentId, input.Locale, input.Outdated ?? false, metadata);
     }
     
-    protected async Task<DigestPollResult> PollTranslatableResourceDigests(
-        IReadOnlyDictionary<string, string> knownDigests,
-        PollUpdatedContentRequest input)
+    protected async Task<PollingResult> PollTranslatableResourceDigests(PollingContext context)
     {
         var translatableResources = await ListTranslatableResources();
 
         var items = translatableResources
-            .Where(x => x.MatchesSearch(input.NameContains))
+            .Where(x => x.MatchesSearch(context.Input.NameContains))
             .Select(x => new DigestItemEntity(x.ResourceId, x.GetDisplayName(), x.GetContentDigest()));
 
-        return BuildDigestPollResult(knownDigests, items);
+        return BuildDigestPollResult(context.KnownDigests, items);
     }
 
-    protected DigestPollResult BuildDigestPollResult(
+    protected PollingResult BuildDigestPollResult(
         IReadOnlyDictionary<string, string> knownDigests,
         IEnumerable<DigestItemEntity> items)
     {

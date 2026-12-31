@@ -22,11 +22,11 @@ public class ArticleService(InvocationContext invocationContext)
     {
         return DownloadTranslatableResource(input);
     }
-
-    public async Task<ContentUpdatedResponse> PollUpdated(DateTime after, DateTime before, PollUpdatedContentRequest input)
+    
+    public async Task<PollingResult> PollUpdated(PollingContext context)
     {
         string? query = new QueryBuilder()
-            .AddDateRange("updated_at", after, before)
+            .AddDateRange("updated_at", context.After, context.Before)
             .Build();
 
         var response = await Client.Paginate<ArticleEntity, ArticlesPaginationResponse>(
@@ -35,15 +35,11 @@ public class ArticleService(InvocationContext invocationContext)
         );
 
         // API 'title' filter does not work
-        if (!string.IsNullOrEmpty(input.NameContains))
-        {
-            response = response.Where(x =>
-                x.Title.Contains(input.NameContains, StringComparison.OrdinalIgnoreCase)
-            ).ToList();
-        }
+        if (!string.IsNullOrEmpty(context.Input.NameContains))
+            response = response.Where(x => x.Title.Contains(context.Input.NameContains, StringComparison.OrdinalIgnoreCase)).ToList();
 
         var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt ?? x.CreatedAt)).ToList();
-        return new(items);
+        return PollingResult.FromItems(items);
     }
 
     public async Task<SearchContentResponse> Search(

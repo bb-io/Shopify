@@ -7,14 +7,17 @@ using Apps.Shopify.Models.Request.Content;
 using Apps.Shopify.Models.Response.Content;
 using Apps.Shopify.Models.Response.Theme;
 using Apps.Shopify.Services.Base;
+using Apps.Shopify.Services.Models;
 using Blackbird.Applications.Sdk.Common.Invocation;
 
 namespace Apps.Shopify.Services.Concrete;
 
 public class StoreJsonTemplateService(InvocationContext invocationContext) 
-    : BaseTranslatableResourceContentService(invocationContext)
+    : BaseTranslatableResourceContentService(invocationContext), IPollingContentService
 {
     protected override string ContentType => TranslatableResources.StoreThemeJsonTemplate;
+    
+    public Task<PollingResult> PollUpdated(PollingContext context) => PollTranslatableResourceDigests(context);
     
     public override async Task<SearchContentResponse> Search(
         SearchContentRequest input,

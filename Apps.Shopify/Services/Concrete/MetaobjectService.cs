@@ -18,20 +18,17 @@ public partial class MetaobjectService(InvocationContext invocationContext)
 {
     protected override string ContentType => TranslatableResources.Metaobject;
     
-    public async Task<ContentUpdatedResponse> PollUpdated(DateTime after, DateTime before, PollUpdatedContentRequest input)
+    public async Task<PollingResult> PollUpdated(PollingContext context)
     {
         var result = await Search(new SearchContentRequest
         {
-            NameContains = input.NameContains,
-            UpdatedAfter = after,
-            UpdatedBefore = before
+            NameContains = context.Input.NameContains,
+            UpdatedAfter = context.After,
+            UpdatedBefore = context.Before
         });
         
-        var items = result.Items
-            .Select(x => new ContentItemEntity(x.ContentId, ContentType, x.Name, x.UpdatedAt!.Value))
-            .ToList();
-        
-        return new(items);
+        var items = result.Items.Select(x => new ContentItemEntity(x.ContentId, ContentType, x.Name, x.UpdatedAt!.Value)).ToList();
+        return PollingResult.FromItems(items);
     }
     
     public async Task<SearchContentResponse> Search(
