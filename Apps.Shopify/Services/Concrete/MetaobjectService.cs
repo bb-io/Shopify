@@ -1,5 +1,6 @@
 using Apps.Shopify.Constants;
 using Apps.Shopify.Constants.GraphQL;
+using Apps.Shopify.Extensions;
 using Apps.Shopify.Helper;
 using Apps.Shopify.Models.Dto;
 using Apps.Shopify.Models.Entities.Content;
@@ -18,18 +19,7 @@ public partial class MetaobjectService(InvocationContext invocationContext)
 {
     protected override string ContentType => TranslatableResources.Metaobject;
     
-    public async Task<PollingResult> PollUpdated(PollingContext context)
-    {
-        var result = await Search(new SearchContentRequest
-        {
-            NameContains = context.Input.NameContains,
-            UpdatedAfter = context.After,
-            UpdatedBefore = context.Before
-        });
-        
-        var items = result.Items.Select(x => new ContentItemEntity(x.ContentId, ContentType, x.Name, x.UpdatedAt!.Value)).ToList();
-        return PollingResult.FromItems(items);
-    }
+    public Task<PollingResult> PollUpdated(PollingContext context) => this.PollBySearch(context);
     
     public async Task<SearchContentResponse> Search(
         SearchContentRequest input,
