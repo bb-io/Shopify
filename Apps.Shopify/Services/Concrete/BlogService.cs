@@ -74,9 +74,7 @@ public class BlogService(InvocationContext invocationContext)
             QueryHelper.QueryToDictionary(query)
         );
 
-        var items = response.Select(x => 
-            new PollingContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt ?? x.CreatedAt)
-        ).ToList();
+        var items = response.Select(x => new ContentItemEntity(x.Id, ContentType, x.Title, x.UpdatedAt ?? x.CreatedAt)).ToList();
         return new(items);
     }
 

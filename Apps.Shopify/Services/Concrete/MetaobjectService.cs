@@ -28,7 +28,7 @@ public partial class MetaobjectService(InvocationContext invocationContext)
         });
         
         var items = result.Items
-            .Select(x => new PollingContentItemEntity(x.ContentId, ContentType, x.Name, x.UpdatedAt!.Value))
+            .Select(x => new ContentItemEntity(x.ContentId, ContentType, x.Name, x.UpdatedAt!.Value))
             .ToList();
         
         return new(items);

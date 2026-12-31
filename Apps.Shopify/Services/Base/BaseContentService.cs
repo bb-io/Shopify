@@ -77,7 +77,7 @@ public abstract class BaseContentService(InvocationContext invocationContext) : 
         var current = itemList.ToDictionary(x => x.Id, x => x.Digest);
         var changed = itemList
             .Where(x => !knownDigests.TryGetValue(x.Id, out var known) || known != x.Digest)
-            .Select(x => new PollingContentItemEntity(x.Id, ContentType, x.Name))
+            .Select(x => new ContentItemEntity(x.Id, ContentType, x.Name))
             .ToList();
 
         return new(changed, current);

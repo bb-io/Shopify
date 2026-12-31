@@ -18,7 +18,7 @@ public class ContentPollingList(InvocationContext invocationContext) : ShopifyIn
 
     [BlueprintEventDefinition(BlueprintEvent.ContentCreatedOrUpdated)]
     [MultipleEvents, PollingEvent("On content updated", "Triggered when a content item is created or updated")]
-    public async Task<PollingEventResponse<DigestDateMemory, List<PollingContentItemEntity>>> OnContentUpdated(
+    public async Task<PollingEventResponse<DigestDateMemory, List<ContentItemEntity>>> OnContentUpdated(
         PollingEventRequest<DigestDateMemory> request,
         [PollingEventParameter] PollUpdatedContentRequest input)
     {
@@ -52,7 +52,7 @@ public class ContentPollingList(InvocationContext invocationContext) : ShopifyIn
         input.ContentTypes ??= TranslatableResources.SupportedPollingContentTypes;
         var services = _factory.GetPollingContentServices(input.ContentTypes);
 
-        var allItems = new List<PollingContentItemEntity>();
+        var allItems = new List<ContentItemEntity>();
         foreach (var service in services)
         {
             var items = await service.PollUpdated(lastInteractionDate, now, input);
